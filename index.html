@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تشكيلة فريق الإتحاد برضاوح</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      background: #09090b;
+      color: #fafafa;
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
+    .header {
+      background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      border: 1.5px solid #eab308;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .team-logo {
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+      margin: 0 auto 8px;
+      display: block;
+      filter: drop-shadow(0 4px 10px rgba(234, 179, 8, 0.25));
+    }
+    .header h1 { font-size: 1.35rem; color: #facc15; margin-bottom: 3px; }
+    .header .motto { font-size: 0.8rem; color: #d4d4d8; margin-bottom: 4px; }
+    .header p { font-size: 0.85rem; color: #a1a1aa; }
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge.viewer { background: #27272a; color: #e4e4e7; border: 1px solid #52525b; }
+    .badge.coach { background: #facc15; color: #09090b; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      background: #18181b;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #27272a;
+    }
+    .coach-only { display: none; }
+    body.is-coach .coach-only { display: flex; }
+
+    .btn {
+      background: #27272a;
+      color: #fafafa;
+      border: 1px solid #3f3f46;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #3f3f46; }
+    .btn.active { background: #facc15; color: #09090b; border-color: #facc15; }
+    .btn.swap-active { background: #f59e0b; color: #09090b; border-color: #fbbf24; }
+    .btn.whatsapp { background: #16a34a; color: #fff; border-color: #22c55e; }
+    .btn.danger { background: #dc2626; color: #fff; border-color: #ef4444; }
+    .btn.pin { background: #eab308; color: #09090b; border-color: #fde047; }
+
+    .match-box {
+      background: #18181b;
+      border: 1px solid #eab30866;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #f4f4f5;
+    }
+    .match-box input {
+      width: 100%;
+      background: #09090b;
+      border: 1px solid #eab308;
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .mode-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #fde047;
+      background: #18181b;
+      border: 1px solid #27272a;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+
+    .pitch {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: repeating-linear-gradient(
+        to bottom,
+        #14532d 0%,
+        #14532d 10%,
+        #166534 10%,
+        #166534 20%
+      );
+      border: 3px solid #facc15;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+    .pitch-line-mid { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.75); }
+    .pitch-circle {
+      position: absolute; top: 50%; left: 50%; width: 22%; aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255,255,255,0.75);
+      border-radius: 50%;
+    }
+    .box-top, .box-bottom {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 48%; height: 15%; border: 2px solid rgba(255,255,255,0.75);
+    }
+    .box-top { top: -2px; }
+    .box-bottom { bottom: -2px; }
+
+    .player {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 74px;
+      z-index: 2;
+      user-select: none;
+    }
+    body.is-coach .player { cursor: pointer; }
+    .jersey {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: #09090b; color: #facc15; border: 2.5px solid #facc15;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    }
+    .player.gk .jersey { background: #facc15; color: #09090b; border-color: #fff; }
+    .player.selected .jersey {
+      background: #f59e0b; color: #09090b; border-color: #fff;
+      box-shadow: 0 0 0 4px rgba(245,158,11,0.55);
+    }
+    .player-name {
+      margin-top: 3px;
+      background: rgba(9, 9, 11, 0.92);
+      color: #fff;
+      border: 1px solid #eab30866;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      max-width: 78px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .bench {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .bench h2 { font-size: 0.95rem; color: #facc15; margin-bottom: 10px; text-align: center; }
+    .bench-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+    .bench .player {
+      position: relative; transform: none; left: auto !important; top: auto !important;
+      width: 100%; background: #09090b; padding: 8px 4px; border-radius: 10px; border: 1px solid #27272a;
+    }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #18181b; border: 1.5px solid #eab308; border-radius: 14px;
+      padding: 18px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h3 { font-size: 1.05rem; color: #facc15; text-align: center; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.85rem; color: #d4d4d8; }
+    .field input {
+      background: #09090b; border: 1px solid #52525b; color: #fff;
+      padding: 10px; border-radius: 8px; font-size: 0.95rem; outline: none;
+    }
+    .field input:focus { border-color: #facc15; }
+    .modal-actions { display: flex; gap: 8px; }
+    .modal-actions .btn { flex: 1; padding: 10px; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #facc15; color: #09090b; font-weight: 700;
+      padding: 10px 18px; border-radius: 999px; font-size: 0.85rem;
+      display: none; z-index: 200; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="logo.jpg" alt="شعار فريق الإتحاد برضاوح" class="team-logo" />
+      <h1>فريق الإتحاد برضاوح</h1>
+      <div class="motto">ثقة . عزم . فوز — رخية - رضاوح</div>
+      <p id="formationLabel">الخطة: 4-3-3</p>
+      <span class="badge viewer" id="roleBadge">وضع المشاهدة (للاعبين)</span>
+    </div>
+
+    <div class="controls">
+      <button class="btn pin" id="coachLoginBtn">🔐 دخول المدرب</button>
+      <button class="btn danger coach-only" id="coachLogoutBtn">🚪 خروج المدرب</button>
+      <button class="btn whatsapp coach-only" id="shareLinkBtn">📤 مشاركة رابط التشكيلة للواتساب</button>
+    </div>
+
+    <div class="match-box">
+      <div id="matchTextDisplay">المباراة القادمة — الإتحاد برضاوح</div>
+      <input type="text" id="matchInput" class="coach-only" style="display:none;" placeholder="اكتب تفاصيل المباراة (مثلاً: الجمعة 4:00 عصراً)" />
+    </div>
+
+    <div class="controls coach-only" id="formations">
+      <button class="btn active" data-formation="4-3-3">4-3-3</button>
+      <button class="btn" data-formation="4-4-2">4-4-2</button>
+      <button class="btn" data-formation="4-2-3-1">4-2-3-1</button>
+      <button class="btn" data-formation="3-5-2">3-5-2</button>
+    </div>
+
+    <div class="controls coach-only">
+      <button class="btn active" id="modeEditBtn">✏️ تعديل الأسماء</button>
+      <button class="btn" id="modeSwapBtn">🔄 تبديل المراكز</button>
+      <button class="btn danger" id="resetBtn">↺ إعادة ضبط</button>
+    </div>
+
+    <div class="mode-hint coach-only" id="modeHint">
+      اضغط على أي لاعب لتعديل اسمه ورقمه فوراً
+    </div>
+
+    <div class="pitch" id="pitch">
+      <div class="box-top"></div>
+      <div class="pitch-line-mid"></div>
+      <div class="pitch-circle"></div>
+      <div class="box-bottom"></div>
+    </div>
+
+    <div class="bench">
+      <h2>دكة البدلاء (الاحتياط)</h2>
+      <div class="bench-grid" id="bench"></div>
+    </div>
+  </div>
+
+  <!-- نافذة رمز PIN -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <h3>🔐 دخول المدرب</h3>
+      <div class="field">
+        <label for="pinInput">أدخل رمز المدرب (PIN)</label>
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="****" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn active" id="pinSubmitBtn">دخول</button>
+        <button class="btn" id="pinCancelBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل لاعب -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3>تعديل بيانات اللاعب</h3>
+      <div class="field">
+        <label for="playerNameInput">اسم اللاعب</label>
+        <input type="text" id="playerNameInput" placeholder="اكتب الاسم هنا..." />
+      </div>
+      <div class="field">
+        <label for="playerNumInput">رقم القميص</label>
+        <input type="number" id="playerNumInput" min="1" max="99" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn active" id="savePlayerBtn">حفظ</button>
+        <button class="btn" id="cancelModalBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">تم!</div>
+
+  <script>
+    const COACH_PIN = "1739";
+    const STORAGE_KEY = "ittihad_radhawih_url_v1";
+
+    const FORMATIONS = {
+      "4-3-3": [
+        { pos: "GK", x: 50, y: 90 },
+        { pos: "RB", x: 84, y: 72 }, { pos: "CB", x: 61, y: 75 }, { pos: "CB", x: 39, y: 75 }, { pos: "LB", x: 16, y: 72 },
+        { pos: "CM", x: 74, y: 49 }, { pos: "CDM", x: 50, y: 54 }, { pos: "CM", x: 26, y: 49 },
+        { pos: "RW", x: 80, y: 24 }, { pos: "ST", x: 50, y: 18 }, { pos: "LW", x: 20, y: 24 }
+      ],
+      "4-4-2": [
+        { pos: "GK", x: 50, y: 90 },
+        { pos: "RB", x: 84, y: 73 }, { pos: "CB", x: 61, y: 75 }, { pos: "CB", x: 39, y: 75 }, { pos: "LB", x: 16, y: 73 },
+        { pos: "RM", x: 82, y: 48 }, { pos: "CM", x: 61, y: 50 }, { pos: "CM", x: 39, y: 50 }, { pos: "LM", x: 18, y: 48 },
+        { pos: "ST", x: 63, y: 20 }, { pos: "ST", x: 37, y: 20 }
+      ],
+      "4-2-3-1": [
+        { pos: "GK", x: 50, y: 90 },
+        { pos: "RB", x: 84, y: 74 }, { pos: "CB", x: 61, y: 76 }, { pos: "CB", x: 39, y: 76 }, { pos: "LB", x: 16, y: 74 },
+        { pos: "CDM", x: 63, y: 56 }, { pos: "CDM", x: 37, y: 56 },
+        { pos: "RAM", x: 79, y: 36 }, { pos: "CAM", x: 50, y: 38 }, { pos: "LAM", x: 21, y: 36 },
+        { pos: "ST", x: 50, y: 17 }
+      ],
+      "3-5-2": [
+        { pos: "GK", x: 50, y: 90 },
+        { pos: "CB", x: 73, y: 74 }, { pos: "CB", x: 50, y: 76 }, { pos: "CB", x: 27, y: 74 },
+        { pos: "RWB", x: 86, y: 52 }, { pos: "CM", x: 65, y: 49 }, { pos: "CDM", x: 50, y: 57 }, { pos: "CM", x: 35, y: 49 }, { pos: "LWB", x: 14, y: 52 },
+        { pos: "ST", x: 63, y: 20 }, { pos: "ST", x: 37, y: 20 }
+      ]
+    };
+
+    function defaultState() {
+      const players = [];
+      for (let i = 1; i <= 18; i++) players.push({ n: i, name: "" });
+      return { f: "4-3-3", m: "المباراة القادمة — الإتحاد برضاوح", p: players };
+    }
+
+    function encodeState(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeState(str) {
+      try {
+        let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadInitialState() {
+      const params = new URLSearchParams(window.location.search);
+      const dataParam = params.get("t");
+      if (dataParam) {
+        const decoded = decodeState(dataParam);
+        if (decoded && decoded.p && decoded.p.length === 18) return decoded;
+      }
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return defaultState();
+    }
+
+    let state = loadInitialState();
+    let isCoach = false;
+    let mode = "edit";
+    let selectedIndex = null;
+    let editingIndex = null;
+
+    const pitchEl = document.getElementById("pitch");
+    const benchEl = document.getElementById("bench");
+    const formationLabel = document.getElementById("formationLabel");
+    const roleBadge = document.getElementById("roleBadge");
+    const coachLoginBtn = document.getElementById("coachLoginBtn");
+    const matchTextDisplay = document.getElementById("matchTextDisplay");
+    const matchInput = document.getElementById("matchInput");
+    const pinModal = document.getElementById("pinModal");
+    const pinInput = document.getElementById("pinInput");
+    const editModal = document.getElementById("editModal");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const playerNumInput = document.getElementById("playerNumInput");
+    const modeEditBtn = document.getElementById("modeEditBtn");
+    const modeSwapBtn = document.getElementById("modeSwapBtn");
+    const modeHint = document.getElementById("modeHint");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.display = "block";
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.style.display = "none", 2200);
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const url = new URL(window.location.href);
+      url.searchParams.set("t", encodeState(state));
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    function setCoachUI(enabled) {
+      isCoach = enabled;
+      document.body.classList.toggle("is-coach", enabled);
+      coachLoginBtn.style.display = enabled ? "none" : "inline-block";
+      matchInput.style.display = enabled ? "block" : "none";
+      roleBadge.textContent = enabled ? "وضع المدرب (تحكم كامل)" : "وضع المشاهدة (للاعبين)";
+      roleBadge.className = "badge " + (enabled ? "coach" : "viewer");
+      selectedIndex = null;
+      render();
+    }
+
+    function render() {
+      formationLabel.textContent = "الخطة: " + state.f;
+      matchTextDisplay.textContent = state.m || "المباراة القادمة — الإتحاد برضاوح";
+      matchInput.value = state.m || "";
+
+      document.querySelectorAll("#formations .btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.formation === state.f);
+      });
+
+      pitchEl.querySelectorAll(".player").forEach(n => n.remove());
+      benchEl.innerHTML = "";
+
+      const coords = FORMATIONS[state.f] || FORMATIONS["4-3-3"];
+      for (let i = 0; i < 11; i++) {
+        pitchEl.appendChild(createPlayerEl(state.p[i], i, coords[i]));
+      }
+      for (let i = 11; i < 18; i++) {
+        benchEl.appendChild(createPlayerEl(state.p[i], i, null));
+      }
+    }
+
+    function createPlayerEl(player, index, posInfo) {
+      const el = document.createElement("div");
+      el.className = "player";
+      if (index === 0) el.classList.add("gk");
+      if (selectedIndex === index) el.classList.add("selected");
+      if (posInfo) {
+        el.style.left = posInfo.x + "%";
+        el.style.top = posInfo.y + "%";
+      }
+      const displayName = (player.name && player.name.trim()) ? player.name.trim() : (posInfo ? posInfo.pos : "بديل");
+      el.innerHTML = `<div class="jersey">${player.n}</div><div class="player-name">${displayName}</div>`;
+      el.addEventListener("click", () => {
+        if (!isCoach) return;
+        if (mode === "edit") {
+          editingIndex = index;
+          playerNameInput.value = player.name || "";
+          playerNumInput.value = player.n;
+          editModal.classList.add("open");
+          setTimeout(() => playerNameInput.focus(), 80);
+        } else {
+          if (selectedIndex === null) {
+            selectedIndex = index;
+            render();
+          } else if (selectedIndex === index) {
+            selectedIndex = null;
+            render();
+          } else {
+            const tmp = state.p[selectedIndex];
+            state.p[selectedIndex] = state.p[index];
+            state.p[index] = tmp;
+            selectedIndex = null;
+            saveLocal();
+            render();
+            showToast("تم التبديل ✅");
+          }
+        }
+      });
+      return el;
+    }
+
+    coachLoginBtn.addEventListener("click", () => {
+      pinInput.value = "";
+      pinModal.classList.add("open");
+      setTimeout(() => pinInput.focus(), 80);
+    });
+    document.getElementById("pinCancelBtn").addEventListener("click", () => pinModal.classList.remove("open"));
+    document.getElementById("pinSubmitBtn").addEventListener("click", () => {
+      if (pinInput.value.trim() === COACH_PIN) {
+        pinModal.classList.remove("open");
+        setCoachUI(true);
+        showToast("أهلاً كابتن! تم تفعيل وضع المدرب");
+      } else {
+        showToast("رمز PIN غير صحيح ❌");
+      }
+    });
+    pinInput.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("pinSubmitBtn").click(); });
+    document.getElementById("coachLogoutBtn").addEventListener("click", () => {
+      setCoachUI(false);
+      showToast("تم الخروج لوضع المشاهدة");
+    });
+
+    document.getElementById("shareLinkBtn").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("t", encodeState(state));
+      const shareUrl = url.toString();
+      const text = `⚽ تشكيلة فريق الإتحاد برضاوح (${state.f})\n${state.m}\n\nاضغط على الرابط لمشاهدة أماكنكم في الملعب:\n${shareUrl}`;
+
+      if (navigator.share) {
+        navigator.share({ title: "تشكيلة الإتحاد برضاوح", text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => showToast("تم نسخ رابط التشكيلة للواتساب 📋"));
+      }
+    });
+
+    matchInput.addEventListener("input", () => {
+      state.m = matchInput.value;
+      matchTextDisplay.textContent = state.m || "المباراة القادمة — الإتحاد برضاوح";
+      saveLocal();
+    });
+
+    document.querySelectorAll("#formations .btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.f = btn.dataset.formation;
+        saveLocal();
+        render();
+      });
+    });
+
+    modeEditBtn.addEventListener("click", () => {
+      mode = "edit";
+      selectedIndex = null;
+      modeEditBtn.classList.add("active");
+      modeSwapBtn.classList.remove("swap-active");
+      modeHint.textContent = "اضغط على أي لاعب لتعديل اسمه ورقمه فوراً";
+      render();
+    });
+    modeSwapBtn.addEventListener("click", () => {
+      mode = "swap";
+  
